@@ -1,5 +1,5 @@
 diff --git a/src/common/ios.h b/src/common/ios.h
-index c1932555..552e432e 100644
+index 2ee4764..f7aa3fb 100644
 --- a/src/common/ios.h
 +++ b/src/common/ios.h
 @@ -66,7 +66,7 @@ std::string getExecutablePath();
@@ -8,26 +8,26 @@ index c1932555..552e432e 100644
   **/
 -void vibrate();
 +void vibrate(const double seconds);
-
+ 
  /**
   * Enable mix mode (e.g. with background music apps) and playback with a muted device.
 diff --git a/src/common/ios.mm b/src/common/ios.mm
-index 7730991e..4ba8e708 100644
+index 398d349..a0fa0d7 100644
 --- a/src/common/ios.mm
 +++ b/src/common/ios.mm
 @@ -36,6 +36,8 @@
  #include <SDL_video.h>
  #include <SDL_syswm.h>
-
+ 
 +#include <sys/utsname.h>
 +
  static NSArray *getLovesInDocuments();
  static bool deleteFileInDocuments(NSString *filename);
-
-@@ -391,10 +393,40 @@ std::string getExecutablePath()
+ 
+@@ -393,10 +395,40 @@ bool openURL(const std::string &url)
  	}
  }
-
+ 
 -void vibrate()
 +void vibrate(const double seconds)
  {
@@ -67,13 +67,13 @@ index 7730991e..4ba8e708 100644
  	}
  }
 diff --git a/src/love.cpp b/src/love.cpp
-index c8af8596..ae7a5e32 100644
+index 97673a3..ffd7cf7 100644
 --- a/src/love.cpp
 +++ b/src/love.cpp
-@@ -140,6 +140,10 @@ enum DoneAction
+@@ -145,6 +145,10 @@ enum DoneAction
  	DONE_RESTART,
  };
-
+ 
 +extern "C" {
 +	int luaopen_CCloader(lua_State *L);
 +}
@@ -81,18 +81,18 @@ index c8af8596..ae7a5e32 100644
  static DoneAction runlove(int argc, char **argv, int &retval)
  {
  	// Oh, you just want the version? Okay!
-@@ -158,6 +162,9 @@ static DoneAction runlove(int argc, char **argv, int &retval)
+@@ -163,6 +167,9 @@ static DoneAction runlove(int argc, char **argv, int &retval)
  	lua_State *L = luaL_newstate();
  	luaL_openlibs(L);
-
+ 
 +	// Init CCloader
 +	luaopen_CCloader(L);
 +
  	// LuaJIT-specific setup needs to be done as early as possible - before
  	// get_app_arguments because that loads external library code. This is also
- 	// loaded inside require("love"). Note that it doesn't use the love table.
+ 	// loaded inside love's Lua threads. Note that it doesn't use the love table.
 diff --git a/src/modules/system/System.cpp b/src/modules/system/System.cpp
-index e1de16d5..e0f03557 100644
+index b792659..00e1401 100644
 --- a/src/modules/system/System.cpp
 +++ b/src/modules/system/System.cpp
 @@ -174,7 +174,7 @@ void System::vibrate(double seconds) const
