@@ -55,6 +55,7 @@ xcrun devicectl device install app --device <udid> \
 
 - **`love.patch` 是针对 LÖVE 11.5 的**。旧 CI 用的 `love-actions-ios@v1` 把 LÖVE 固定在 `c35356c`(运行时 11.4),与 `conf.lua` 声明的 `t.version="11.5"` 不一致,启动会打印版本不匹配警告。补丁对 11.5 可直接 `git apply`;对 11.4-era 的 commit 会因 `src/love.cpp` 注释改写而失败,脚本会自动退回 `patch --fuzz=3`。
 - **ColdClear 必须链接** `libCCloader.a` / `libcold_clear.a`,否则报 `Undefined symbols: _luaopen_CCloader`。
+- **`luaopen_CCloader` 必须登记成 `package.preload` loader**:ColdClear 包装库的 `luaopen_CCloader` 只返回模块表,不会自己写 `package.preload` / `package.loaded`。只是裸调一次的话,游戏里 AI 模式会弹 `Cannot load CCloader: module 'CCloader' not found`(iOS 上一直存在这个问题)。
 - **Xcode 工程改动先 `sed` 再 `node`**:npm 的 `xcode` 包在较新版本里会静默丢弃 target 级别的 build setting 更新,脚本因此在文本层改 build settings,只用它在结构层加资源/静态库,并在之后 `grep` 校验。
 - **图标集要整目录生成**:LÖVE 11.4 与 11.5 的 appiconset 文件名完全不同(`icon_20x20@2x.png` vs `icon-29pt@2x.png`),而且 11.5 自带 `Contents.json` 里 20x20 槽位没有 `filename`。脚本用仓库里的 PNG 生成 `Contents.json`,两个版本都能用。
 - **`CFBundleVersion` 写在源 plist 里**,archive 之后再改会破坏签名。
