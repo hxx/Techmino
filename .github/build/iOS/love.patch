@@ -67,7 +67,7 @@ index 398d349..a0fa0d7 100644
  	}
  }
 diff --git a/src/love.cpp b/src/love.cpp
-index 97673a3..ffd7cf7 100644
+index 97673a3..3d00490 100644
 --- a/src/love.cpp
 +++ b/src/love.cpp
 @@ -145,6 +145,10 @@ enum DoneAction
@@ -81,12 +81,17 @@ index 97673a3..ffd7cf7 100644
  static DoneAction runlove(int argc, char **argv, int &retval)
  {
  	// Oh, you just want the version? Okay!
-@@ -163,6 +167,9 @@ static DoneAction runlove(int argc, char **argv, int &retval)
+@@ -163,6 +167,14 @@ static DoneAction runlove(int argc, char **argv, int &retval)
  	lua_State *L = luaL_newstate();
  	luaL_openlibs(L);
  
-+	// Init CCloader
-+	luaopen_CCloader(L);
++	// Init CCloader: the ColdClear wrapper does not register itself, so install
++	// it as a package.preload loader for require("CCloader").
++	lua_getglobal(L, "package");
++	lua_getfield(L, -1, "preload");
++	lua_pushcfunction(L, luaopen_CCloader);
++	lua_setfield(L, -2, "CCloader");
++	lua_pop(L, 2);
 +
  	// LuaJIT-specific setup needs to be done as early as possible - before
  	// get_app_arguments because that loads external library code. This is also
